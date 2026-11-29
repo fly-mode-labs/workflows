@@ -15,7 +15,6 @@ on:
       runner: {type: string, default: self-hosted}
       runner-labels: {type: string, default: '["self-hosted", "macOS", "ARM64"]'}
       track: {type: string, default: alpha}
-      release-status: {type: string, default: completed}
       app-identifier: {type: string, default: ''}
       android-flavor: {type: string, default: ''}
       packages-app-client-id: {type: string, default: ''}
@@ -331,7 +330,6 @@ jobs:
           artifact-run-id: ${{ inputs.artifact-run-id }}
           working-directory: ${{ inputs.working-directory }}
           track: ${{ inputs.track }}
-          release-status: ${{ vars.GOOGLE_PLAY_RELEASE_STATUS || inputs.release-status }}
           identifier: ${{ inputs.app-identifier || vars.APP_IDENTIFIER }}
           local-aab-path: ${{ steps.build.outputs.aab-path }}
           local-package-name: ${{ steps.build.outputs.package-name }}
