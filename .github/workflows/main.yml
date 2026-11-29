@@ -308,7 +308,6 @@ jobs:
     if: >-
       inputs.pipeline != 'cd' &&
       ((needs.validate.outputs.stage == 'draft') || (needs.validate.outputs.stage == 'beta') ||
-      (needs.validate.outputs.stage == 'production' && inputs.pipeline == 'ci') ||
       (needs.validate.outputs.stage == 'auto' && github.event_name == 'pull_request' &&
       ((github.event.pull_request.draft == true && github.event.action != 'closed') ||
       (github.event.pull_request.draft == false &&
