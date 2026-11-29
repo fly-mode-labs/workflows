@@ -15,6 +15,18 @@ inputs:
   match-git-basic-authorization:
     required: false
     description: Base64-encoded Git basic authorization for the Match repository
+  match-app-client-id:
+    required: false
+    description: Client ID for a GitHub App installed on the Match certificates repository
+  match-app-private-key:
+    required: false
+    description: Private key for the GitHub App installed on the Match certificates repository
+  match-app-owner:
+    required: false
+    description: Organization or user that owns the Match certificates repository
+  match-app-repositories:
+    required: false
+    description: Comma or newline-separated Match repository names to scope the token to
   match-type:
     required: false
     default: appstore
@@ -71,22 +83,41 @@ runs:
         APP_DIRECTORY: ${{ inputs.working-directory }}
         MATCH_PASSWORD_VALUE: ${{ inputs.match-password }}
         MATCH_GIT_AUTHORIZATION_VALUE: ${{ inputs.match-git-basic-authorization }}
+        MATCH_APP_CLIENT_ID: ${{ inputs.match-app-client-id }}
+        MATCH_APP_PRIVATE_KEY: ${{ inputs.match-app-private-key }}
+        MATCH_APP_OWNER: ${{ inputs.match-app-owner }}
+        MATCH_APP_REPOSITORIES: ${{ inputs.match-app-repositories }}
         MATCH_TYPE_VALUE: ${{ inputs.match-type }}
       run: |
         set -euo pipefail
 
-        configured_values=0
-        [[ -n "${MATCH_PASSWORD_VALUE}" ]] && configured_values=$((configured_values + 1))
-        [[ -n "${MATCH_GIT_AUTHORIZATION_VALUE}" ]] && configured_values=$((configured_values + 1))
+        if [[ -n "${MATCH_APP_CLIENT_ID}" && -z "${MATCH_APP_PRIVATE_KEY}" ]] || \
+          [[ -z "${MATCH_APP_CLIENT_ID}" && -n "${MATCH_APP_PRIVATE_KEY}" ]]; then
+          echo "Configure both match-app-client-id and match-app-private-key, or leave both empty." >&2
+          exit 1
+        fi
+        if [[ -n "${MATCH_APP_CLIENT_ID}" && -z "${MATCH_APP_OWNER}" ]]; then
+          echo "match-app-owner is required when GitHub App credentials are configured." >&2
+          exit 1
+        fi
+        if [[ -n "${MATCH_APP_CLIENT_ID}" && -z "${MATCH_APP_REPOSITORIES}" ]]; then
+          echo "match-app-repositories is required so the installation token is limited to the Match repository." >&2
+          exit 1
+        fi
 
-        if [[ "${configured_values}" -eq 0 ]]; then
+        has_match_authorization=false
+        if [[ -n "${MATCH_GIT_AUTHORIZATION_VALUE}" || -n "${MATCH_APP_CLIENT_ID}" ]]; then
+          has_match_authorization=true
+        fi
+
+        if [[ -z "${MATCH_PASSWORD_VALUE}" && "${has_match_authorization}" == 'false' ]]; then
           echo "configured=false" >> "${GITHUB_OUTPUT}"
           echo "Match is not configured; using signing assets already installed on the runner."
           exit 0
         fi
 
-        if [[ "${configured_values}" -ne 2 ]]; then
-          echo "iOS Match signing is partially configured. Set both MATCH_PASSWORD and MATCH_GIT_BASIC_AUTHORIZATION." >&2
+        if [[ -z "${MATCH_PASSWORD_VALUE}" || "${has_match_authorization}" != 'true' ]]; then
+          echo "iOS Match signing is partially configured. Set MATCH_PASSWORD and either MATCH_GIT_BASIC_AUTHORIZATION or the Match GitHub App credentials." >&2
           exit 1
         fi
 
@@ -142,6 +173,38 @@ runs:
         echo "profiles-before-list=${profiles_before_list}" >> "${GITHUB_OUTPUT}"
         echo "profiles-cleanup-list=${profiles_cleanup_list}" >> "${GITHUB_OUTPUT}"
 
+    - name: Create Match certificates repository token
+      if: steps.config.outputs.configured == 'true' && inputs.match-app-client-id != ''
+      id: match_app_token
+      uses: actions/create-github-app-token@v3
+      with:
+        client-id: ${{ inputs.match-app-client-id }}
+        private-key: ${{ inputs.match-app-private-key }}
+        owner: ${{ inputs.match-app-owner }}
+        repositories: ${{ inputs.match-app-repositories }}
+        permission-contents: read
+
+    - name: Resolve Match Git authorization
+      if: steps.config.outputs.configured == 'true'
+      id: match_authorization
+      shell: bash
+      env:
+        APP_TOKEN: ${{ steps.match_app_token.outputs.token }}
+        LEGACY_AUTHORIZATION: ${{ inputs.match-git-basic-authorization }}
+      run: |
+        set -euo pipefail
+
+        authorization="${LEGACY_AUTHORIZATION}"
+        if [[ -n "${APP_TOKEN}" ]]; then
+          authorization="$(printf 'x-access-token:%s' "${APP_TOKEN}" | base64 | tr -d '\r\n')"
+          echo "::add-mask::${authorization}"
+        fi
+        if [[ -z "${authorization}" ]]; then
+          echo "Could not resolve Match Git authorization." >&2
+          exit 1
+        fi
+        echo "authorization=${authorization}" >> "${GITHUB_OUTPUT}"
+
     - name: Setup hosted Ruby, Bundler and gem cache
       if: steps.config.outputs.configured == 'true' && inputs.runner == 'github-hosted'
       uses: ruby/setup-ruby@v1
@@ -166,7 +229,7 @@ runs:
         APP_STORE_CONNECT_API_KEY_BASE64: ${{ inputs.app-store-connect-api-key-base64 }}
         APP_STORE_CONNECT_ISSUER_ID: ${{ inputs.app-store-connect-issuer-id }}
         APP_STORE_CONNECT_KEY_ID: ${{ inputs.app-store-connect-key-id }}
-        MATCH_GIT_BASIC_AUTHORIZATION: ${{ inputs.match-git-basic-authorization }}
+        MATCH_GIT_BASIC_AUTHORIZATION: ${{ steps.match_authorization.outputs.authorization }}
         MATCH_KEYCHAIN_NAME: ${{ steps.config.outputs.keychain-name }}
         MATCH_KEYCHAIN_PASSWORD: ''
         MATCH_PASSWORD: ${{ inputs.match-password }}

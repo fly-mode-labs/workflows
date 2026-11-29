@@ -73,9 +73,39 @@ on:
       macos-production-command:
         type: string
         default: bundle exec fastlane mac release
+      packages-app-client-id:
+        description: Optional GitHub App client ID for private Flutter package repositories
+        type: string
+        default: ''
+      packages-app-owner:
+        description: Account that owns private Flutter package repositories
+        type: string
+        default: ''
+      packages-app-repositories:
+        description: Optional comma or newline-separated private package repositories
+        type: string
+        default: ''
+      match-app-client-id:
+        description: Optional GitHub App client ID for the Fastlane Match repository
+        type: string
+        default: ''
+      match-app-owner:
+        description: Account that owns the Fastlane Match repository
+        type: string
+        default: ''
+      match-app-repositories:
+        description: Optional comma or newline-separated Fastlane Match repositories
+        type: string
+        default: ''
     secrets:
       PACKAGES_TOKEN:
         description: GitHub token with read access to private Flutter package repositories
+        required: false
+      PACKAGES_APP_PRIVATE_KEY:
+        description: Private key for the GitHub App installed on private Flutter package repositories
+        required: false
+      MATCH_APP_PRIVATE_KEY:
+        description: Private key for the GitHub App installed on the Fastlane Match repository
         required: false
       ANDROID_KEYSTORE_BASE64:
         description: Base64-encoded Android signing keystore
@@ -256,8 +286,16 @@ jobs:
       xcode-version: ${{ inputs.xcode-version }}
       runner: ${{ inputs.runner }}
       runner-labels: ${{ inputs.runner == 'github-hosted' && '["macos-latest"]' || inputs.runner-labels }}
+      packages-app-client-id: ${{ inputs.packages-app-client-id }}
+      packages-app-owner: ${{ inputs.packages-app-owner }}
+      packages-app-repositories: ${{ inputs.packages-app-repositories }}
+      match-app-client-id: ${{ inputs.match-app-client-id }}
+      match-app-owner: ${{ inputs.match-app-owner }}
+      match-app-repositories: ${{ inputs.match-app-repositories }}
     secrets:
       PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      PACKAGES_APP_PRIVATE_KEY: ${{ secrets.PACKAGES_APP_PRIVATE_KEY }}
+      MATCH_APP_PRIVATE_KEY: ${{ secrets.MATCH_APP_PRIVATE_KEY }}
       MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
       MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
       APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
@@ -282,8 +320,12 @@ jobs:
       runner-labels: ${{ inputs.runner == 'github-hosted' && '["macos-latest"]' || inputs.runner-labels }}
       beta-command: ${{ inputs.macos-beta-command }}
       production-command: ${{ inputs.macos-production-command }}
+      packages-app-client-id: ${{ inputs.packages-app-client-id }}
+      packages-app-owner: ${{ inputs.packages-app-owner }}
+      packages-app-repositories: ${{ inputs.packages-app-repositories }}
     secrets:
       PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      PACKAGES_APP_PRIVATE_KEY: ${{ secrets.PACKAGES_APP_PRIVATE_KEY }}
       APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
       APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
       APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
@@ -311,8 +353,12 @@ jobs:
       android-flavor: ${{ inputs.android-flavor }}
       runner: ${{ inputs.runner }}
       runner-labels: ${{ inputs.runner == 'github-hosted' && '["ubuntu-latest"]' || inputs.runner-labels }}
+      packages-app-client-id: ${{ inputs.packages-app-client-id }}
+      packages-app-owner: ${{ inputs.packages-app-owner }}
+      packages-app-repositories: ${{ inputs.packages-app-repositories }}
     secrets:
       PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      PACKAGES_APP_PRIVATE_KEY: ${{ secrets.PACKAGES_APP_PRIVATE_KEY }}
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       KEYALIAS: ${{ secrets.KEYALIAS }}
       STOREPASSWORD: ${{ secrets.STOREPASSWORD }}

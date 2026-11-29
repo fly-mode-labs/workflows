@@ -16,10 +16,18 @@ on:
       runner-labels: {type: string, default: '["self-hosted", "macOS", "ARM64"]'}
       beta-command: {type: string, default: bundle exec fastlane ios beta}
       production-command: {type: string, default: bundle exec fastlane ios release}
+      packages-app-client-id: {type: string, default: ''}
+      packages-app-owner: {type: string, default: ''}
+      packages-app-repositories: {type: string, default: ''}
+      match-app-client-id: {type: string, default: ''}
+      match-app-owner: {type: string, default: ''}
+      match-app-repositories: {type: string, default: ''}
     secrets:
       PACKAGES_TOKEN: {required: false, description: GitHub token with read access to private Flutter package repositories}
+      PACKAGES_APP_PRIVATE_KEY: {required: false, description: Private key for the GitHub App installed on private Flutter package repositories}
       MATCH_PASSWORD: {required: false, description: Fastlane Match repository encryption password}
       MATCH_GIT_BASIC_AUTHORIZATION: {required: false, description: Fastlane Match Git basic authorization}
+      MATCH_APP_PRIVATE_KEY: {required: false, description: Private key for the GitHub App installed on the Fastlane Match repository}
       APP_STORE_CONNECT_API_KEY_BASE64: {required: false, description: Base64-encoded App Store Connect API private key}
       APP_STORE_CONNECT_ISSUER_ID: {required: false, description: App Store Connect API issuer ID}
       APP_STORE_CONNECT_KEY_ID: {required: false, description: App Store Connect API key ID}
@@ -51,6 +59,10 @@ jobs:
           flutter-version: ${{ inputs.flutter-version }}
           working-directory: ${{ inputs.working-directory }}
           packages-token: ${{ secrets.PACKAGES_TOKEN }}
+          packages-app-client-id: ${{ inputs.packages-app-client-id }}
+          packages-app-private-key: ${{ secrets.PACKAGES_APP_PRIVATE_KEY }}
+          packages-app-owner: ${{ inputs.packages-app-owner }}
+          packages-app-repositories: ${{ inputs.packages-app-repositories }}
       - uses: fly-mode-labs/workflows/.github/actions/flutter/read-version@main
         id: version
         with:
@@ -67,6 +79,10 @@ jobs:
           runtime-config-json: ${{ vars.APP_RUNTIME_CONFIG_JSON }}
           match-password: ${{ secrets.MATCH_PASSWORD }}
           match-git-basic-authorization: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+          match-app-client-id: ${{ inputs.match-app-client-id }}
+          match-app-private-key: ${{ secrets.MATCH_APP_PRIVATE_KEY }}
+          match-app-owner: ${{ inputs.match-app-owner }}
+          match-app-repositories: ${{ inputs.match-app-repositories }}
           app-store-connect-api-key-base64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
           app-store-connect-issuer-id: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           app-store-connect-key-id: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}

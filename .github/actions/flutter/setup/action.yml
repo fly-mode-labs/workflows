@@ -17,6 +17,22 @@ inputs:
     description: GitHub token with read access to private Flutter package repositories
     required: false
     default: ''
+  packages-app-client-id:
+    description: Client ID for a GitHub App installed on private package repositories
+    required: false
+    default: ''
+  packages-app-private-key:
+    description: Private key for the GitHub App installed on private package repositories
+    required: false
+    default: ''
+  packages-app-owner:
+    description: Organization or user that owns the private package repositories
+    required: false
+    default: ''
+  packages-app-repositories:
+    description: Comma or newline-separated package repository names to scope the token to
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -69,12 +85,45 @@ runs:
           echo "Expected Flutter ${EXPECTED_FLUTTER_VERSION}, but ${actual_flutter_version} is active." >&2
           exit 1
         fi
+    - name: Validate private package App configuration
+      shell: bash
+      env:
+        APP_CLIENT_ID: ${{ inputs.packages-app-client-id }}
+        APP_PRIVATE_KEY: ${{ inputs.packages-app-private-key }}
+        APP_OWNER: ${{ inputs.packages-app-owner }}
+        APP_REPOSITORIES: ${{ inputs.packages-app-repositories }}
+      run: |
+        set -euo pipefail
+
+        if [[ -n "${APP_CLIENT_ID}" && -z "${APP_PRIVATE_KEY}" ]] || \
+          [[ -z "${APP_CLIENT_ID}" && -n "${APP_PRIVATE_KEY}" ]]; then
+          echo "Configure both packages-app-client-id and packages-app-private-key, or leave both empty." >&2
+          exit 1
+        fi
+        if [[ -n "${APP_CLIENT_ID}" && -z "${APP_OWNER}" ]]; then
+          echo "packages-app-owner is required when GitHub App credentials are configured." >&2
+          exit 1
+        fi
+        if [[ -n "${APP_CLIENT_ID}" && -z "${APP_REPOSITORIES}" ]]; then
+          echo "packages-app-repositories is required so the installation token is limited to private package repositories." >&2
+          exit 1
+        fi
+    - name: Create private package repository token
+      if: inputs.packages-app-client-id != ''
+      id: packages_app_token
+      uses: actions/create-github-app-token@v3
+      with:
+        client-id: ${{ inputs.packages-app-client-id }}
+        private-key: ${{ inputs.packages-app-private-key }}
+        owner: ${{ inputs.packages-app-owner }}
+        repositories: ${{ inputs.packages-app-repositories }}
+        permission-contents: read
     - name: Resolve Flutter dependencies
       if: inputs.resolve-dependencies == 'true'
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       env:
-        PACKAGES_TOKEN: ${{ inputs.packages-token }}
+        PACKAGES_TOKEN: ${{ steps.packages_app_token.outputs.token || inputs.packages-token }}
       run: |
         set -euo pipefail
 

@@ -10,6 +10,10 @@ inputs:
   runner: {required: false, default: self-hosted, description: Runner provider; self-hosted or github-hosted}
   match-password: {required: false, description: Match repository encryption password}
   match-git-basic-authorization: {required: false, description: Base64 Git authorization for Match}
+  match-app-client-id: {required: false, description: GitHub App client ID for the Match certificates repository}
+  match-app-private-key: {required: false, description: GitHub App private key for the Match certificates repository}
+  match-app-owner: {required: false, description: Organization or user that owns the Match certificates repository}
+  match-app-repositories: {required: false, description: Comma or newline-separated Match repository names to scope the token to}
   match-type: {required: false, default: appstore, description: Match profile type}
   app-store-connect-api-key-base64: {required: false, description: Base64 App Store Connect API key for first-time Match initialization}
   app-store-connect-issuer-id: {required: false, description: App Store Connect API issuer ID for first-time Match initialization}
@@ -59,6 +63,10 @@ runs:
         runner: ${{ inputs.runner }}
         match-password: ${{ inputs.match-password }}
         match-git-basic-authorization: ${{ inputs.match-git-basic-authorization }}
+        match-app-client-id: ${{ inputs.match-app-client-id }}
+        match-app-private-key: ${{ inputs.match-app-private-key }}
+        match-app-owner: ${{ inputs.match-app-owner }}
+        match-app-repositories: ${{ inputs.match-app-repositories }}
         match-type: ${{ inputs.match-type }}
         app-store-connect-api-key-base64: ${{ inputs.app-store-connect-api-key-base64 }}
         app-store-connect-issuer-id: ${{ inputs.app-store-connect-issuer-id }}

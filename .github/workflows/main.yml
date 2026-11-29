@@ -71,9 +71,39 @@ on:
         description: Keep production publication limited to merged pull requests; production dispatches create candidates
         type: boolean
         default: false
+      packages-app-client-id:
+        description: Optional GitHub App client ID for private Flutter package repositories
+        type: string
+        default: ''
+      packages-app-owner:
+        description: Account that owns private Flutter package repositories
+        type: string
+        default: ''
+      packages-app-repositories:
+        description: Optional comma or newline-separated private package repositories
+        type: string
+        default: ''
+      match-app-client-id:
+        description: Optional GitHub App client ID for the Fastlane Match repository
+        type: string
+        default: ''
+      match-app-owner:
+        description: Account that owns the Fastlane Match repository
+        type: string
+        default: ''
+      match-app-repositories:
+        description: Optional comma or newline-separated Fastlane Match repositories
+        type: string
+        default: ''
     secrets:
       PACKAGES_TOKEN:
         description: GitHub token with read access to private Flutter package repositories
+        required: false
+      PACKAGES_APP_PRIVATE_KEY:
+        description: Private key for the GitHub App installed on private Flutter package repositories
+        required: false
+      MATCH_APP_PRIVATE_KEY:
+        description: Private key for the GitHub App installed on the Fastlane Match repository
         required: false
       ANDROID_KEYSTORE_BASE64:
         description: Base64-encoded Android signing keystore
@@ -300,8 +330,16 @@ jobs:
       android-build-format: ${{ inputs.android-build-format }}
       android-flavor: ${{ inputs.android-flavor }}
       delivery-mode: ${{ inputs.delivery-mode }}
+      packages-app-client-id: ${{ inputs.packages-app-client-id }}
+      packages-app-owner: ${{ inputs.packages-app-owner }}
+      packages-app-repositories: ${{ inputs.packages-app-repositories }}
+      match-app-client-id: ${{ inputs.match-app-client-id }}
+      match-app-owner: ${{ inputs.match-app-owner }}
+      match-app-repositories: ${{ inputs.match-app-repositories }}
     secrets:
       PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      PACKAGES_APP_PRIVATE_KEY: ${{ secrets.PACKAGES_APP_PRIVATE_KEY }}
+      MATCH_APP_PRIVATE_KEY: ${{ secrets.MATCH_APP_PRIVATE_KEY }}
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       KEYALIAS: ${{ secrets.KEYALIAS }}
       STOREPASSWORD: ${{ secrets.STOREPASSWORD }}
@@ -351,8 +389,16 @@ jobs:
       release-macos: ${{ inputs.release-macos && needs.validate.outputs.macos == 'true' }}
       macos-beta-command: ${{ inputs.macos-beta-command }}
       macos-production-command: ${{ inputs.macos-production-command }}
+      packages-app-client-id: ${{ inputs.packages-app-client-id }}
+      packages-app-owner: ${{ inputs.packages-app-owner }}
+      packages-app-repositories: ${{ inputs.packages-app-repositories }}
+      match-app-client-id: ${{ inputs.match-app-client-id }}
+      match-app-owner: ${{ inputs.match-app-owner }}
+      match-app-repositories: ${{ inputs.match-app-repositories }}
     secrets:
       PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      PACKAGES_APP_PRIVATE_KEY: ${{ secrets.PACKAGES_APP_PRIVATE_KEY }}
+      MATCH_APP_PRIVATE_KEY: ${{ secrets.MATCH_APP_PRIVATE_KEY }}
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       KEYALIAS: ${{ secrets.KEYALIAS }}
       STOREPASSWORD: ${{ secrets.STOREPASSWORD }}
@@ -393,8 +439,16 @@ jobs:
       release-macos: ${{ inputs.release-macos && needs.validate.outputs.macos == 'true' }}
       macos-beta-command: ${{ inputs.macos-beta-command }}
       macos-production-command: ${{ inputs.macos-production-command }}
+      packages-app-client-id: ${{ inputs.packages-app-client-id }}
+      packages-app-owner: ${{ inputs.packages-app-owner }}
+      packages-app-repositories: ${{ inputs.packages-app-repositories }}
+      match-app-client-id: ${{ inputs.match-app-client-id }}
+      match-app-owner: ${{ inputs.match-app-owner }}
+      match-app-repositories: ${{ inputs.match-app-repositories }}
     secrets:
       PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      PACKAGES_APP_PRIVATE_KEY: ${{ secrets.PACKAGES_APP_PRIVATE_KEY }}
+      MATCH_APP_PRIVATE_KEY: ${{ secrets.MATCH_APP_PRIVATE_KEY }}
       APP_STORE_CONNECT_API_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
       APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
       APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
