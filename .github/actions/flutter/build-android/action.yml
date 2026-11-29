@@ -78,7 +78,7 @@ runs:
 
         echo "reclaim-gradle-caches=${reclaim_gradle_caches}" >> "${GITHUB_OUTPUT}"
         echo "GRADLE_PROJECT_CACHE_DIR=${gradle_project_cache}" >> "${GITHUB_ENV}"
-        echo "GRADLE_OPTS=${GRADLE_OPTS:-} -Dorg.gradle.daemon=false -Dorg.gradle.projectcachedir=${gradle_project_cache}" >> "${GITHUB_ENV}"
+        echo "GRADLE_OPTS=${GRADLE_OPTS:-} -Dorg.gradle.daemon=false -Dorg.gradle.caching=true -Dorg.gradle.parallel=true -Dorg.gradle.projectcachedir=${gradle_project_cache}" >> "${GITHUB_ENV}"
 
         echo "Gradle project cache: ${PWD}/${gradle_project_cache}"
         echo "Gradle daemon: disabled for this CI build"
