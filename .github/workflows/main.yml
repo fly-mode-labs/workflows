@@ -349,6 +349,53 @@ jobs:
       APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
       APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
 
+  flutter-draft-qa:
+    name: Flutter / Draft QA distribution
+    needs: [validate, flutter-build]
+    if: >-
+      always() && !cancelled() &&
+      inputs.pipeline != 'ci' &&
+      needs.validate.result == 'success' &&
+      needs.validate.outputs.stage == 'draft' &&
+      (inputs.pipeline == 'cd' || needs.flutter-build.result == 'success')
+    uses: fly-mode-labs/workflows/.github/workflows/flutter-release.yml@main
+    with:
+      stage: draft
+      delivery-mode: ${{ inputs.delivery-mode }}
+      source-sha: ${{ github.event.pull_request.head.sha || github.sha }}
+      artifact-run-id: ${{ github.run_id }}
+      working-directory: ${{ needs.validate.outputs.working-directory }}
+      flutter-version: ${{ needs.validate.outputs.flutter-version }}
+      java-version: ${{ needs.validate.outputs.java-version }}
+      xcode-version: ${{ needs.validate.outputs.xcode-version }}
+      runner: ${{ inputs.runner }}
+      runner-labels: ${{ inputs.runner-labels }}
+      deployment-environment: ${{ needs.validate.outputs.environment }}
+      github-environment: ${{ needs.validate.outputs.github-environment }}
+      release-android: ${{ needs.validate.outputs.android == 'true' }}
+      app-identifier: ${{ vars.APP_IDENTIFIER }}
+      android-flavor: ${{ inputs.android-flavor }}
+      android-track: ${{ inputs.android-track }}
+      release-ios: ${{ needs.validate.outputs.ios == 'true' }}
+      release-macos: false
+      packages-app-client-id: ${{ inputs.packages-app-client-id }}
+      packages-app-owner: ${{ inputs.packages-app-owner }}
+      packages-app-repositories: ${{ inputs.packages-app-repositories }}
+      match-app-client-id: ${{ inputs.match-app-client-id }}
+      match-app-owner: ${{ inputs.match-app-owner }}
+      match-app-repositories: ${{ inputs.match-app-repositories }}
+    secrets:
+      PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+      PACKAGES_APP_PRIVATE_KEY: ${{ secrets.PACKAGES_APP_PRIVATE_KEY }}
+      MATCH_APP_PRIVATE_KEY: ${{ secrets.MATCH_APP_PRIVATE_KEY }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      KEYALIAS: ${{ secrets.KEYALIAS }}
+      STOREPASSWORD: ${{ secrets.STOREPASSWORD }}
+      KEYPASSWORD: ${{ secrets.KEYPASSWORD }}
+      MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+      MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+      FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+
   flutter-beta-release:
     name: Flutter / Beta release
     needs: [validate, flutter-build]

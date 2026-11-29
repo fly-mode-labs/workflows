@@ -37,16 +37,14 @@ jobs:
   firebase-app-distribution:
     name: Firebase / Android / ${{ matrix.flavor }}
     if: >-
-      inputs.stage == 'beta' &&
-      ((inputs.android-flavor == 'qa') ||
-      (inputs.android-flavor == 'pdn' && inputs.deployment-environment == 'production'))
+      inputs.stage == 'draft' && inputs.android-flavor == 'qa'
     environment: ${{ inputs.github-environment != '' && inputs.github-environment || (inputs.deployment-environment != 'auto' && inputs.deployment-environment || (inputs.stage == 'beta' && 'qa' || inputs.stage)) }}
     runs-on: ${{ fromJSON(inputs.runner-labels) }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(vars.FIREBASE_ANDROID_DISTRIBUTIONS != '' && vars.FIREBASE_ANDROID_DISTRIBUTIONS != '[]' && vars.FIREBASE_ANDROID_DISTRIBUTIONS || (inputs.android-flavor == 'qa' && '[{"flavor":"qa","format":"apk"}]') || (inputs.android-flavor == 'pdn' && '[{"flavor":"pdn","format":"appbundle"}]') || '[{"flavor":"_skip_","format":"apk"}]') }}
+        include: ${{ fromJSON(inputs.stage == 'draft' && '[{"flavor":"qa","format":"apk"}]' || (vars.FIREBASE_ANDROID_DISTRIBUTIONS != '' && vars.FIREBASE_ANDROID_DISTRIBUTIONS != '[]' && vars.FIREBASE_ANDROID_DISTRIBUTIONS) || (inputs.android-flavor == 'qa' && '[{"flavor":"qa","format":"apk"}]') || (inputs.android-flavor == 'pdn' && '[{"flavor":"pdn","format":"appbundle"}]') || '[{"flavor":"_skip_","format":"apk"}]') }}
     steps:
       - name: Validate Firebase distribution configuration
         shell: bash
@@ -264,7 +262,7 @@ jobs:
   google-play:
     name: Google Play
     if: >-
-      inputs.stage != 'beta' || inputs.android-flavor != 'qa'
+      inputs.stage != 'draft' && (inputs.stage != 'beta' || inputs.android-flavor != 'qa')
     environment: ${{ inputs.github-environment != '' && inputs.github-environment || (inputs.deployment-environment != 'auto' && inputs.deployment-environment || (inputs.stage == 'beta' && 'qa' || inputs.stage)) }}
     runs-on: ${{ fromJSON(inputs.runner-labels) }}
     timeout-minutes: ${{ inputs.stage == 'beta' && inputs.delivery-mode == 'direct' && 75 || 45 }}

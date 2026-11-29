@@ -39,7 +39,7 @@ permissions:
 
 jobs:
   app-store:
-    name: ${{ inputs.stage == 'beta' && 'TestFlight' || 'App Store production' }}
+    name: ${{ inputs.stage == 'draft' && 'Firebase QA' || inputs.stage == 'beta' && 'TestFlight' || 'App Store production' }}
     environment: ${{ inputs.github-environment != '' && inputs.github-environment || (inputs.deployment-environment != 'auto' && inputs.deployment-environment || (inputs.stage == 'beta' && 'qa' || inputs.stage)) }}
     runs-on: ${{ fromJSON(inputs.runner-labels) }}
     timeout-minutes: ${{ inputs.stage == 'beta' && inputs.delivery-mode == 'direct' && 75 || 45 }}
@@ -48,6 +48,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Select Xcode version
+        if: inputs.stage != 'draft'
         uses: fly-mode-labs/workflows/.github/actions/flutter/setup-xcode@main
         with:
           xcode-version: ${{ inputs.xcode-version }}

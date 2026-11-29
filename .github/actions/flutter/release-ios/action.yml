@@ -13,10 +13,10 @@ inputs:
   app-version: {required: true, description: Semantic application version}
   build-number: {required: true, description: Store build number}
   full-version: {required: true, description: Complete Flutter version}
-  app-store-connect-api-key-base64: {required: true, description: Base64-encoded App Store Connect API private key}
-  app-store-connect-issuer-id: {required: true, description: App Store Connect API issuer ID}
-  app-store-connect-key-id: {required: true, description: App Store Connect API key ID}
-  firebase-app-id: {required: false, default: '', description: Firebase iOS app ID for beta distribution}
+  app-store-connect-api-key-base64: {required: false, description: Base64-encoded App Store Connect API private key}
+  app-store-connect-issuer-id: {required: false, description: App Store Connect API issuer ID}
+  app-store-connect-key-id: {required: false, description: App Store Connect API key ID}
+  firebase-app-id: {required: false, default: '', description: Firebase iOS app ID for draft QA distribution}
   firebase-service-account-json: {required: false, default: '', description: Firebase service account JSON}
   firebase-groups: {required: false, default: '', description: Firebase App Distribution tester groups}
   app-store-locale: {required: false, default: '', description: App Store locale used for release metadata}
@@ -30,6 +30,22 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Validate Firebase QA configuration
+      if: inputs.stage == 'draft'
+      shell: bash
+      env:
+        FIREBASE_APP_ID: ${{ inputs.firebase-app-id }}
+        FIREBASE_SERVICE_ACCOUNT_JSON: ${{ inputs.firebase-service-account-json }}
+      run: |
+        set -euo pipefail
+        missing=()
+        [[ -n "${FIREBASE_APP_ID}" ]] || missing+=(FIREBASE_APP_ID_IOS)
+        [[ -n "${FIREBASE_SERVICE_ACCOUNT_JSON}" ]] || missing+=(FIREBASE_SERVICE_ACCOUNT_JSON)
+        if [[ "${#missing[@]}" -ne 0 ]]; then
+          printf 'Missing required Firebase iOS QA configuration: %s\n' "${missing[*]}" >&2
+          exit 1
+        fi
+
     - name: Validate direct iOS source provenance contract
       if: inputs.delivery-mode == 'direct'
       shell: bash
@@ -54,6 +70,7 @@ runs:
         fi
 
     - name: Validate App Store Connect API credentials
+      if: inputs.stage != 'draft'
       shell: bash
       env:
         APP_STORE_CONNECT_API_KEY_BASE64: ${{ inputs.app-store-connect-api-key-base64 }}
@@ -110,15 +127,15 @@ runs:
       run: bash "${METADATA_SCRIPT}"
 
     - name: Download signed iOS artifact
-      if: inputs.stage == 'beta' && inputs.delivery-mode == 'artifact'
+      if: (inputs.stage == 'beta' || inputs.stage == 'draft') && inputs.delivery-mode == 'artifact'
       uses: actions/download-artifact@v4
       with:
         name: ios-${{ inputs.full-version }}-${{ github.event.pull_request.head.sha || github.sha }}
         path: ${{ runner.temp }}/ios-${{ github.run_id }}
         github-token: ${{ github.token }}
         run-id: ${{ inputs.artifact-run-id }}
-    - name: Resolve beta IPA
-      if: inputs.stage == 'beta'
+    - name: Resolve iOS distribution IPA
+      if: inputs.stage == 'beta' || inputs.stage == 'draft'
       id: artifact
       shell: bash
       env:
@@ -154,8 +171,8 @@ runs:
         fi
 
         echo "ipa-path=${ipa_path}" >> "${GITHUB_OUTPUT}"
-    - name: Distribute beta to Firebase App Distribution
-      if: inputs.stage == 'beta' && inputs.firebase-app-id != ''
+    - name: Distribute draft to Firebase App Distribution
+      if: inputs.stage == 'draft' && inputs.firebase-app-id != ''
       uses: fly-mode-labs/workflows/.github/actions/flutter/firebase-app-distribution@main
       with:
         app-id: ${{ inputs.firebase-app-id }}
@@ -163,14 +180,14 @@ runs:
         file: ${{ steps.artifact.outputs.ipa-path }}
         groups: ${{ inputs.firebase-groups }}
     - name: Setup hosted Ruby, Bundler and gem cache
-      if: inputs.runner == 'github-hosted'
+      if: inputs.stage != 'draft' && inputs.runner == 'github-hosted'
       uses: ruby/setup-ruby@v1
       with:
         ruby-version: '3.3'
         working-directory: ${{ inputs.working-directory }}
         bundler-cache: true
     - name: Install iOS release dependencies on the self-hosted runner
-      if: inputs.runner == 'self-hosted'
+      if: inputs.stage != 'draft' && inputs.runner == 'self-hosted'
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: bundle install
