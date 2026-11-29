@@ -8,6 +8,7 @@ inputs:
   artifact-run-id: {required: false, default: '', description: Workflow run containing the App Bundle}
   working-directory: {required: true, description: Flutter application directory retained for caller compatibility}
   track: {required: false, default: alpha, description: Google Play closed-testing track receiving the beta release}
+  release-status: {required: false, default: completed, description: Google Play release status; use draft for the first release of an unpublished app}
   identifier: {required: false, default: '', description: Application identifier used for Google Play uploads}
   local-aab-path: {required: false, default: '', description: Local App Bundle path used for direct beta delivery}
   local-package-name: {required: false, default: '', description: Package name resolved by the direct Android build}
@@ -137,7 +138,7 @@ runs:
         packageName: ${{ steps.metadata.outputs.package-name }}
         releaseFiles: ${{ steps.bundle.outputs.aab-path }}
         tracks: ${{ inputs.stage == 'production' && 'production' || inputs.track }}
-        status: completed
+        status: ${{ inputs.release-status }}
     - name: Authenticate exact Google Play promotion
       if: inputs.delivery-mode == 'direct'
       id: google_auth
