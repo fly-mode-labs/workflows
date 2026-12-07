@@ -4,6 +4,7 @@ description: Builds a signed IPA and optionally uploads it as an artifact.
 inputs:
   working-directory: {required: true, description: Flutter application directory}
   full-version: {required: true, description: Full pubspec version}
+  flavor: {required: false, default: '', description: Optional Flutter iOS flavor}
   upload-artifact: {required: false, default: 'true', description: Whether to upload the IPA as a GitHub artifact}
   cleanup-output: {required: false, default: 'false', description: Whether to remove local signed outputs before the action exits}
   runtime-config-json: {required: false, default: '', description: Public flat AppConfig JSON; do not pass credentials or secrets}
@@ -81,11 +82,17 @@ runs:
         IOS_PROFILE_NAME: ${{ steps.ios_signing.outputs.profile-name }}
         IOS_CODE_SIGN_IDENTITY: ${{ steps.ios_signing.outputs.code-sign-identity }}
         IOS_EXPORT_METHOD: ${{ steps.ios_signing.outputs.export-method }}
+        IOS_FLAVOR: ${{ inputs.flavor }}
         DART_DEFINE_FILE: ${{ steps.app_config.outputs.path }}
       run: |
         set -euo pipefail
 
         build_args=(build ipa --release)
+        ios_build_configuration='Release'
+        if [[ -n "${IOS_FLAVOR}" ]]; then
+          build_args+=(--flavor "${IOS_FLAVOR}")
+          ios_build_configuration+="-${IOS_FLAVOR}"
+        fi
         if [[ -n "${DART_DEFINE_FILE}" ]]; then
           build_args+=(--dart-define-from-file="${DART_DEFINE_FILE}")
         fi
@@ -113,7 +120,7 @@ runs:
           path:ios/Runner.xcodeproj \
           use_automatic_signing:false \
           targets:Runner \
-          build_configurations:Release \
+          build_configurations:"${ios_build_configuration}" \
           team_id:"${IOS_TEAM_ID}" \
           code_sign_identity:"${IOS_CODE_SIGN_IDENTITY}" \
           profile_name:"${IOS_PROFILE_NAME}"

@@ -12,6 +12,7 @@ on:
       working-directory: {required: true, type: string}
       flutter-version: {type: string, default: stable}
       xcode-version: {type: string, default: default}
+      ios-flavor: {type: string, default: ''}
       runner: {type: string, default: self-hosted}
       runner-labels: {type: string, default: '["self-hosted", "macOS", "ARM64"]'}
       beta-command: {type: string, default: bundle exec fastlane ios beta}
@@ -75,6 +76,7 @@ jobs:
         with:
           working-directory: ${{ inputs.working-directory }}
           full-version: ${{ steps.version.outputs.full-version }}
+          flavor: ${{ inputs.ios-flavor }}
           upload-artifact: 'false'
           runner: ${{ inputs.runner }}
           runtime-config-json: ${{ vars.APP_RUNTIME_CONFIG_JSON }}

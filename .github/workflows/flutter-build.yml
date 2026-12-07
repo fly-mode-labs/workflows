@@ -53,6 +53,10 @@ on:
         description: Optional Android product flavor used by the artifact build
         type: string
         default: ''
+      ios-flavor:
+        description: Optional iOS product flavor used by the signed archive build
+        type: string
+        default: ''
       delivery-mode:
         description: Mobile binary delivery; artifact or direct
         type: string
@@ -251,6 +255,7 @@ jobs:
         with:
           working-directory: ${{ inputs.working-directory }}
           full-version: ${{ steps.version.outputs.full-version }}
+          flavor: ${{ inputs.ios-flavor }}
           runner: ${{ inputs.runner }}
           runtime-config-json: ${{ vars.APP_RUNTIME_CONFIG_JSON }}
           match-password: ${{ secrets.MATCH_PASSWORD }}

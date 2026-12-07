@@ -31,6 +31,10 @@ on:
         description: Optional Android product flavor used for artifact and beta builds
         type: string
         default: ''
+      ios-flavor:
+        description: Optional iOS product flavor used for signed archives
+        type: string
+        default: ''
       android-track:
         description: Google Play closed-testing track receiving beta releases
         type: string
@@ -328,6 +332,7 @@ jobs:
       build-macos: ${{ needs.validate.outputs.macos == 'true' }}
       android-build-format: ${{ inputs.android-build-format }}
       android-flavor: ${{ inputs.android-flavor }}
+      ios-flavor: ${{ inputs.ios-flavor }}
       delivery-mode: ${{ inputs.delivery-mode }}
       packages-app-client-id: ${{ inputs.packages-app-client-id }}
       packages-app-owner: ${{ inputs.packages-app-owner }}
@@ -375,6 +380,7 @@ jobs:
       release-android: ${{ needs.validate.outputs.android == 'true' }}
       app-identifier: ${{ vars.APP_IDENTIFIER }}
       android-flavor: ${{ inputs.android-flavor }}
+      ios-flavor: ${{ inputs.ios-flavor }}
       android-track: ${{ inputs.android-track }}
       release-ios: ${{ needs.validate.outputs.ios == 'true' }}
       release-macos: false
@@ -430,6 +436,7 @@ jobs:
       release-android: ${{ needs.validate.outputs.android == 'true' }}
       app-identifier: ${{ vars.APP_IDENTIFIER }}
       android-flavor: ${{ inputs.android-flavor }}
+      ios-flavor: ${{ inputs.ios-flavor }}
       android-track: ${{ inputs.android-track }}
       release-ios: ${{ needs.validate.outputs.ios == 'true' }}
       release-macos: ${{ inputs.release-macos && needs.validate.outputs.macos == 'true' }}
@@ -480,6 +487,7 @@ jobs:
       release-android: ${{ needs.validate.outputs.android == 'true' }}
       app-identifier: ${{ vars.APP_IDENTIFIER }}
       android-flavor: ${{ inputs.android-flavor }}
+      ios-flavor: ${{ inputs.ios-flavor }}
       android-track: ${{ inputs.android-track }}
       release-ios: ${{ needs.validate.outputs.ios == 'true' }}
       release-macos: ${{ inputs.release-macos && needs.validate.outputs.macos == 'true' }}

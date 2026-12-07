@@ -56,6 +56,10 @@ on:
         description: Optional Android product flavor used for beta builds
         type: string
         default: ''
+      ios-flavor:
+        description: Optional iOS product flavor used when a direct IPA build is required
+        type: string
+        default: ''
       android-track:
         description: Google Play closed-testing track receiving beta releases
         type: string
@@ -286,6 +290,7 @@ jobs:
       xcode-version: ${{ inputs.xcode-version }}
       runner: ${{ inputs.runner }}
       runner-labels: ${{ inputs.runner == 'github-hosted' && '["macos-latest"]' || inputs.runner-labels }}
+      ios-flavor: ${{ inputs.ios-flavor }}
       packages-app-client-id: ${{ inputs.packages-app-client-id }}
       packages-app-owner: ${{ inputs.packages-app-owner }}
       packages-app-repositories: ${{ inputs.packages-app-repositories }}
