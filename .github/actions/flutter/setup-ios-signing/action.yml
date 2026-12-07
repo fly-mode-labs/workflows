@@ -168,6 +168,11 @@ runs:
         sort -u "${profiles_before_list}" -o "${profiles_before_list}"
 
         echo "configured=true" >> "${GITHUB_OUTPUT}"
+        if [[ -f "${APP_DIRECTORY}/fastlane/team_match_storage.rb" ]]; then
+          echo "team-storage=true" >> "${GITHUB_OUTPUT}"
+        else
+          echo "team-storage=false" >> "${GITHUB_OUTPUT}"
+        fi
         echo "keychain-name=${keychain_name}" >> "${GITHUB_OUTPUT}"
         echo "original-default-keychain=${original_default_keychain}" >> "${GITHUB_OUTPUT}"
         echo "profiles-before-list=${profiles_before_list}" >> "${GITHUB_OUTPUT}"
@@ -182,7 +187,7 @@ runs:
         private-key: ${{ inputs.match-app-private-key }}
         owner: ${{ inputs.match-app-owner }}
         repositories: ${{ inputs.match-app-repositories }}
-        permission-contents: read
+        permission-contents: ${{ steps.config.outputs.team-storage == 'true' && 'write' || 'read' }}
 
     - name: Resolve Match Git authorization
       if: steps.config.outputs.configured == 'true'
@@ -217,6 +222,18 @@ runs:
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       run: bundle check || bundle install
+
+    - name: Prepare team-scoped Match storage
+      if: steps.config.outputs.configured == 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        MATCH_GIT_BASIC_AUTHORIZATION: ${{ steps.match_authorization.outputs.authorization }}
+      run: |
+        set -euo pipefail
+        if [[ -f fastlane/team_match_storage.rb ]]; then
+          ruby fastlane/team_match_storage.rb prepare
+        fi
 
     - name: Install certificates and provisioning profiles with Match
       if: steps.config.outputs.configured == 'true'
@@ -289,6 +306,9 @@ runs:
           echo "Match is missing a ${missing_asset}; creating it with ios sync_signing."
           export MATCH_READONLY='false'
           bundle exec fastlane ios sync_signing
+          if [[ -n "${MATCH_TEAM_STORAGE_WORKDIR:-}" ]]; then
+            ruby fastlane/team_match_storage.rb publish
+          fi
         fi
 
         identity_output="$(security find-identity -v -p codesigning "${MATCH_KEYCHAIN_NAME}")"
