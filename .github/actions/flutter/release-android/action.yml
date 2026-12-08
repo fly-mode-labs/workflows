@@ -137,7 +137,7 @@ runs:
         packageName: ${{ steps.metadata.outputs.package-name }}
         releaseFiles: ${{ steps.bundle.outputs.aab-path }}
         tracks: ${{ inputs.stage == 'production' && 'production' || inputs.track }}
-        status: completed
+        status: ${{ inputs.stage == 'beta' && 'draft' || 'completed' }}
     - name: Authenticate exact Google Play promotion
       if: inputs.delivery-mode == 'direct'
       id: google_auth
