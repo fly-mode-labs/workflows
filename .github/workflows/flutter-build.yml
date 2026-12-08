@@ -167,7 +167,7 @@ jobs:
     environment: ${{ inputs.environment }}
     if: inputs.build-android && inputs.delivery-mode == 'artifact'
     runs-on: ${{ fromJSON(inputs.runner == 'github-hosted' && '["ubuntu-latest"]' || inputs.runner-labels) }}
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - name: Checkout application
         uses: actions/checkout@v4
