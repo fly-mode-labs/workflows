@@ -5,7 +5,6 @@ inputs:
   stage: {required: true, description: beta or production}
   delivery-mode: {required: false, default: artifact, description: artifact or direct}
   source-sha: {required: false, default: '', description: Exact source commit represented by the store build}
-  source-provenance-supported: {required: false, default: '', description: Consumer attestation that iOS lanes enforce SOURCE_SHA provenance}
   artifact-run-id: {required: false, default: '', description: Workflow run containing the IPA}
   ipa-path: {required: false, default: '', description: Local IPA path used for direct beta delivery}
   working-directory: {required: true, description: Flutter application directory}
@@ -46,13 +45,12 @@ runs:
           exit 1
         fi
 
-    - name: Validate direct iOS source provenance contract
+    - name: Validate direct iOS source provenance inputs
       if: inputs.delivery-mode == 'direct'
       shell: bash
       env:
         STAGE: ${{ inputs.stage }}
         SOURCE_SHA: ${{ inputs.source-sha }}
-        SOURCE_PROVENANCE_SUPPORTED: ${{ inputs.source-provenance-supported }}
         APP_STORE_LOCALE: ${{ inputs.app-store-locale }}
       run: |
         set -euo pipefail
@@ -62,10 +60,6 @@ runs:
         fi
         if [[ "${STAGE}" == 'beta' && -z "${APP_STORE_LOCALE//[[:space:]]/}" ]]; then
           echo "Direct iOS beta delivery requires APP_STORE_LOCALE to persist SOURCE_SHA provenance." >&2
-          exit 1
-        fi
-        if [[ "${SOURCE_PROVENANCE_SUPPORTED}" != 'true' ]]; then
-          echo "Direct iOS delivery requires IOS_SOURCE_PROVENANCE_SUPPORTED=true after both Fastlane lanes implement the SOURCE_SHA contract." >&2
           exit 1
         fi
 

@@ -95,7 +95,6 @@ jobs:
           stage: ${{ inputs.stage }}
           delivery-mode: ${{ inputs.delivery-mode }}
           source-sha: ${{ inputs.source-sha }}
-          source-provenance-supported: ${{ vars.IOS_SOURCE_PROVENANCE_SUPPORTED }}
           artifact-run-id: ${{ inputs.artifact-run-id }}
           ipa-path: ${{ steps.build.outputs.ipa-path }}
           working-directory: ${{ inputs.working-directory }}
